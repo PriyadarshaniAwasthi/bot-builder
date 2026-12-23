@@ -1,0 +1,11 @@
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #fff; color: #14110f; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+input[type='file'] { font: inherit; max-width: 100%; }
+.error { color: #b8301a; font-weight: 700; }
+.muted { color: #5d5751; }
+.page { border-top: 1px solid #d3cec6; margin-top: 24px; padding-top: 8px; }
+.page p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; }
+td { border: 1px solid #5d5751; padding: 5px 9px; vertical-align: top; }
