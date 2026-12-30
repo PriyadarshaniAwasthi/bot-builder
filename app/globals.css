@@ -9,3 +9,8 @@ input[type='file'] { font: inherit; max-width: 100%; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; }
 td { border: 1px solid #5d5751; padding: 5px 9px; vertical-align: top; }
+.ask { display: flex; gap: 8px; }
+.ask input { flex: 1; }
+.ask input, .ask button { font: inherit; padding: 8px 12px; }
+.answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+a { color: #b8301a; }

@@ -1,13 +1,14 @@
 'use client';
-// Phase 1 test page: choose a file and see the text a bot would read. Phase 3 replaces it with My bots.
+// Test page for phases 1 and 2: choose a file, ask about it, and see the text a bot reads. Phase 3 replaces it with My bots.
 import { useRef, useState } from 'react';
 import { ACCEPT, ReadError, readFile, type Block, type Extracted, type Page } from '@/lib/extract';
+import { Questions } from './questions';
 
 type State =
   | { is: 'empty' }
   | { is: 'reading'; name: string; done?: string }
   | { is: 'failed'; message: string }
-  | { is: 'ready'; name: string; file: Extracted };
+  | { is: 'ready'; id: number; name: string; file: Extracted };
 
 export default function TestPage() {
   const [state, setState] = useState<State>({ is: 'empty' });
@@ -20,7 +21,7 @@ export default function TestPage() {
     show({ is: 'reading', name: file.name });
     try {
       const out = await readFile(file, (n, total) => show({ is: 'reading', name: file.name, done: `page ${n} of ${total}` }));
-      show({ is: 'ready', name: file.name, file: out });
+      show({ is: 'ready', id, name: file.name, file: out });
     } catch (e) {
       console.warn(e);
       show({ is: 'failed', message: e instanceof ReadError ? e.message : `${file.name} couldn’t be read. Try again.` });
@@ -29,7 +30,7 @@ export default function TestPage() {
 
   return (
     <main>
-      <h1>Read a file</h1>
+      <h1>Ask a file</h1>
       <p>
         <label>
           PDF, Word, text or Markdown{' '}
@@ -41,10 +42,23 @@ export default function TestPage() {
         {state.is === 'failed' && <p className="error">{state.message}</p>}
         {state.is === 'ready' && <p><strong>{state.name}</strong>: {summary(state.file)}</p>}
       </div>
+      {state.is === 'ready' && <Questions key={state.id} file={forQuestions(state.name, state.file)} />}
       {state.is === 'ready' && state.file.pages.map((p) => <PageText key={p.n} page={p} unit={state.file.unit} />)}
     </main>
   );
 }
+
+/** Leaves out the line positions, which only the page view needs. */
+const forQuestions = (name: string, { unit, pages }: Extracted) => ({
+  id: name,
+  name,
+  unit,
+  pages: pages.map(({ n, status, blocks }) => ({
+    n,
+    status,
+    blocks: blocks.map((b) => (b.type === 't' ? { type: b.type, text: b.text, rows: b.rows } : { type: b.type, text: b.text })),
+  })),
+});
 
 function summary({ pages, unit }: Extracted) {
   const skipped = pages.filter((p) => p.status !== 'ok').length;
@@ -56,7 +70,7 @@ const NOTE = { ok: '', scan: 'No text found. This page may be a scan or blank.',
 
 function PageText({ page, unit }: { page: Page; unit: string }) {
   return (
-    <section className="page">
+    <section className="page" id={`${unit}-${page.n}`}>
       <h2>{unit === 'page' ? 'Page' : 'Part'} {page.n}</h2>
       {page.cols === 2 && <p className="muted">Read as two columns</p>}
       {NOTE[page.status] && <p className="error">{NOTE[page.status]}</p>}
